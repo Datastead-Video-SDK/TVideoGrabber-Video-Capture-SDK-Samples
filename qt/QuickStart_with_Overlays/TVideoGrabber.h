@@ -61,6 +61,12 @@
    acrm_PassThru = 7
    };
    
+   enum class TAudioCompression_int
+   {
+   ac_BitRate = 0,
+   ac_Info_BitRate_readonly = 1
+   };
+   
    enum class TAudioFormat
    {
    af_default = 0,
@@ -1227,6 +1233,29 @@
    oa_RightBottom = 8
    };
    
+   enum class TVideoCompression_int
+   {
+   vc_DataRate = 0,
+   vc_KeyFrameRate = 1,
+   vc_Quality = 2,
+   vc_RateControl = 3,
+   vc_PeakDataRate = 4,
+   vc_BufferSize_ms = 5,
+   vc_Profile = 6,
+   vc_LowLatency_bool = 7,
+   vc_HardwareFallback_bool = 8,
+   vc_Info_HardwareEncoder_readonly = 9,
+   vc_Info_HardwareFallback_Occurred_readonly = 10,
+   vc_Info_RateControl_readonly = 11,
+   vc_Info_DataRate_readonly = 12,
+   vc_Info_KeyFrameRate_readonly = 13,
+   vc_Info_Profile_readonly = 14,
+   vc_Info_EncodedFrames_readonly = 15,
+   vc_Info_DroppedFrames_readonly = 16,
+   vc_Info_GPUVendor_readonly = 17,
+   vc_Info_SettingsRefused_readonly = 18
+   };
+   
    enum class TVideoControl
    {
    vc_FlipHorizontal = 0,
@@ -1572,14 +1601,18 @@ public:
     //#region DeclareFunctionsH
        void About ();
        int AnalogVideoStandardIndex ( wchar_t *Value);
+       int AnalyzeClipClosedCaptions ( wchar_t *ClipFileName, int MaxScanDurationMs);
        wchar_t * ASFStreaming_GetAuthorizationList ();
        wchar_t * ASFStreaming_GetConnectedClients ();
        int ASFStreaming_GetConnectedClientsCount ();
        BOOL ASFStreaming_ResetAuthorizations ();
        BOOL ASFStreaming_SetAuthorization (BOOL Allowed,  wchar_t *IP,  wchar_t *Mask);
        BOOL AssociateMultiplexedSlave (int InputNumber, int SlaveUniqueID);
+       BOOL AudioCompression_GetInt (TAudioCompression_int Setting,  int *Value);
+       BOOL AudioCompression_SetInt (TAudioCompression_int Setting, int Value);
        int AudioCompressorIndex ( wchar_t *Value);
        int AudioDeviceIndex ( wchar_t *Value);
+       int AudioDeviceIndexFromVideoDevice (int VideoDeviceIndex);
        int AudioInputIndex ( wchar_t *Value);
        int AudioRendererIndex ( wchar_t *Value);
        BOOL AVIDuration ( wchar_t *AVIFile,  __int64 *Duration,  __int64 *FrameCount);
@@ -1599,6 +1632,7 @@ public:
        BOOL CaptureFrameSyncTo (TFrameCaptureDest Dest,  wchar_t *FileName);
        BOOL CaptureFrameTo (TFrameCaptureDest Dest,  wchar_t *FileName);
        void ClearHeaderAttributes ();
+       wchar_t * ClipClosedCaptionsFile ( wchar_t *ClipFileName);
        void ClosePlayer ();
        void ContinueProcessing ();
        BOOL CreatePreallocCapFile ();
@@ -1796,6 +1830,7 @@ public:
        TTriState IsURLVideoStreamAvailable (int TimeOut_Ms);
        BOOL IsVideoControlModeAvailable (TVideoControl Mode);
        BOOL IsVideoDeviceConnected (int DeviceIndex);
+       BOOL IsVideoDeviceUSB (int DeviceIndex);
        BOOL IsVideoQualitySettingAvailable (TVideoQuality Setting);
        BOOL IsVideoSignalDetected (BOOL DetectConnexantBlueScreen, BOOL DetectCustomRGB, int CustomR, int CustomG, int CustomB, BOOL UseAsMaxValues);
        BOOL IsVMR9ImageAdjustmentAvailable (BOOL MainDisplay);
@@ -2079,6 +2114,8 @@ public:
        BOOL VDECPutOutputEnable (int lOutputEnable);
        BOOL VDECPutTVFormat (int lAnalogVideoStandard);
        BOOL VDECPutVCRHorizontalLocking (int lVCRHorizontalLocking);
+       BOOL VideoCompression_GetInt (TVideoCompression_int Setting,  int *Value);
+       BOOL VideoCompression_SetInt (TVideoCompression_int Setting, int Value);
        int VideoCompressorIndex ( wchar_t *Value);
        int VideoDeviceIndex ( wchar_t *Value);
        int VideoDeviceIndexFromId ( wchar_t *Value);
@@ -2557,6 +2594,9 @@ public:
         wchar_t *GetCaptureFileExt ();
        void SetCaptureFileExt ( wchar_t *Value);
        
+       BOOL GetClosedCaptionsEnabled ();
+       void SetClosedCaptionsEnabled (BOOL Value);
+       
        int GetColorKey ();
        void SetColorKey (int Value);
        
@@ -2974,6 +3014,9 @@ public:
        BOOL GetPlayerAudioRendering ();
        void SetPlayerAudioRendering (BOOL Value);
        
+        wchar_t *GetPlayerClosedCaptionsFile ();
+       void SetPlayerClosedCaptionsFile ( wchar_t *Value);
+       
        TDVSize GetPlayerDVSize ();
        void SetPlayerDVSize (TDVSize Value);
        
@@ -3360,6 +3403,9 @@ public:
        
        TVideoRendererExternal GetVideoRendererExternal ();
        void SetVideoRendererExternal (TVideoRendererExternal Value);
+       
+       BOOL GetDecklink_CCPassthrough708WindowReset ();
+       void SetDecklink_CCPassthrough708WindowReset (BOOL Value);
        
        int GetVideoRendererExternalIndex ();
        void SetVideoRendererExternalIndex (int Value);
